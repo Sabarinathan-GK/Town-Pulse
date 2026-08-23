@@ -69,7 +69,7 @@ const Login = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-600">
 
-      <div className="bg-white shadow-2xl rounded-2xl w-full max-w-md p-8">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl sm:p-8">
 
         <h2 className="text-3xl font-bold text-center text-gray-800">
           Welcome Back 👋
@@ -130,7 +130,7 @@ const Login = () => {
           </div>
 
 
-          <div className="flex justify-between items-center text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
 
             <label className="flex items-center gap-2">
 

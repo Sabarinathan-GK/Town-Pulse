@@ -16,6 +16,7 @@ import { events } from './assets/Eventdetails'
 import EventDetails from './pages/EventDetails'
 import EventCardDetail from './components/EventCardDetail'
 import { store } from './store/app'
+import CategoryFilter from './components/CategoryFilter'
 
 export const router = createBrowserRouter([
   {
@@ -57,6 +58,10 @@ export const router = createBrowserRouter([
       {
         path : "/eventcards",
         element : <EventCard eventIp={events[0]} index={0} />
+      },
+      {
+        path : "/categories",
+        element : <CategoryFilter />
       }
       
     ]

@@ -1,8 +1,15 @@
-import React from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import { events } from '../assets/Eventdetails'
-import EventCard from './EventCard'
 
 export const FeatureEventCards = (props) => {
+  const navigate = useNavigate()
+  const isUserLoggedIn = useSelector((state) => state.auth.isUserLoggedIn)
+
+  const handleCardClick = () => {
+    navigate(isUserLoggedIn ? `/event/${props.eventIp.id}` : "/login")
+  }
+
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString("en-US", {
       weekday: "short",
@@ -19,21 +26,21 @@ export const FeatureEventCards = (props) => {
     });
   };
   return (
-    <div className="w-1xl overflow-hidden rounded-3xl bg-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl m-10" key={props.index}>
-      <div className="flex">
+    <div className="w-full cursor-pointer overflow-hidden rounded-3xl bg-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl" key={props.index} onClick={handleCardClick} role="button" tabIndex="0" onKeyDown={(event) => event.key === "Enter" && handleCardClick()}>
+      <div className="flex flex-col">
         <div>
           {/* Banner */}
           <img
             src={props.eventIp.bannerImage}
             alt={props.eventIp.eventIpName}
-            className="h-90 w-80 object-cover"
+            className="h-56 w-full object-cover sm:h-64 lg:h-52"
           />
         </div>
 
         {/* Body */}
-        <div className="p-6">
+        <div className="min-w-0 p-4 sm:p-5 lg:p-6">
 
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
             {/* Category */}
             <span className="rounded-full bg-purple-100 px-4 py-1 text-sm font-medium text-purple-600">
               {props.eventIp.category}
@@ -45,7 +52,7 @@ export const FeatureEventCards = (props) => {
           </div>
 
           {/* Title */}
-          <h2 className="mt-4 text-3xl font-bold text-slate-900">
+          <h2 className="mt-4 break-words text-2xl font-bold text-slate-900 sm:text-3xl">
             {props.eventIp.eventName}
           </h2>
 
@@ -72,7 +79,7 @@ export const FeatureEventCards = (props) => {
             </span>
           </div>
 
-          <hr className="my-6" />
+          <hr className="my-4 sm:my-6" />
 
           {/* Interested */}
           <p className="text-gray-500">
@@ -89,9 +96,9 @@ export const FeatureEventCards = (props) => {
 
 function FeatureEvents() {
   return (
-    <div className='flex flex-col items-center'>
-      <h1 className="text-6xl m-5 p-3">Feature Events</h1>
-      <div className='grid grid-cols-2 items-center'>
+    <div className='flex flex-col items-center px-4 pb-8 sm:px-6 sm:pb-12 lg:px-8'>
+      <h1 className="className='m-5 p-10 text-center text-xl font-semibold sm:text-5xl">Feature Events</h1>
+      <div className='grid w-full max-w-7xl grid-cols-1 gap-5 px-4 sm:grid-cols-2 sm:gap-6 sm:px-6 lg:grid-cols-3 lg:px-8'>
         {
           events.map((eventInput, index) => {
             if (eventInput.featured) {

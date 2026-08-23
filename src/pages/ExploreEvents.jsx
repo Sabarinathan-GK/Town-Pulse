@@ -1,8 +1,7 @@
-import React from 'react'
 import { useState } from 'react'
 import { events } from '../assets/Eventdetails'
 import EventCard from './EventCard'
-import { useNavigate } from 'react-router-dom'
+import '../css/EventDiscovery.css'
 
 
 function EventDetailsCard({ category, priceCategory, sortOption }) {
@@ -54,7 +53,8 @@ function EventDetailsCard({ category, priceCategory, sortOption }) {
   });
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 m-10" key={filteredEvents.id}>
+    <div className="flex items-center justify-center">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 m-10" key={filteredEvents.id}>
 
       {filteredEvents.length > 0 ? (
 
@@ -73,6 +73,7 @@ function EventDetailsCard({ category, priceCategory, sortOption }) {
 
       )}
 
+    </div>
     </div>
   );
 }
@@ -104,7 +105,7 @@ function ExploreEvents() {
       <div>
         <h1 className='text-5xl my-5 mx-5'>Explore Events</h1>
         <h5 className='text-lg my-5 mx-5'>Find the perfect event for you</h5>
-        <div className='border p-5 my-10 mx-5 rounded bg-neutral-100'>
+        <div className='event-filters border p-5 my-10 mx-5 rounded bg-neutral-100'>
           <div className="filtermenu flex items-center justify-between">
             <div className="dropdown-menus">
               <select name="category-dropdown" id="category-dropdown" className='border rounded p-1 text-lg mx-2' value={selectedCategory} onChange={handleCategory}>

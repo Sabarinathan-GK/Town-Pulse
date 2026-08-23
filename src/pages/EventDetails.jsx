@@ -1,5 +1,6 @@
-import React from "react";
+import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import {
   FiArrowLeft,
   FiCalendar,
@@ -7,7 +8,8 @@ import {
   FiClock,
   FiDollarSign,
   FiHeart,
-  FiShare2
+  FiShare2,
+  FiSave
 } from "react-icons/fi";
 
 import { events } from "../assets/Eventdetails";
@@ -16,6 +18,17 @@ function EventDetails() {
 
   const { id } = useParams();
   const navigate = useNavigate();
+  const isUserLoggedIn = useSelector((state) => state.auth.isUserLoggedIn);
+
+  useEffect(() => {
+    if (!isUserLoggedIn) {
+      navigate("/login", { replace: true });
+    }
+  }, [isUserLoggedIn, navigate]);
+
+  if (!isUserLoggedIn) {
+    return null;
+  }
 
   // Find event using URL id
   const event = events.find(
@@ -70,7 +83,7 @@ function EventDetails() {
 
       {/* ================= HEADER ================= */}
 
-      <div className="max-w-7xl mx-auto px-6 py-6">
+      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
 
         <button
           onClick={() => navigate(-1)}
@@ -86,14 +99,14 @@ function EventDetails() {
 
       {/* ================= HERO IMAGE ================= */}
 
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
 
         <div className="relative overflow-hidden rounded-3xl">
 
           <img
             src={event.bannerImage}
             alt={event.eventName}
-            className="w-full h-[450px] object-cover"
+            className="h-64 w-full object-cover sm:h-[450px]"
           />
 
           {/* Category */}
@@ -116,7 +129,7 @@ function EventDetails() {
 
       {/* ================= MAIN CONTENT ================= */}
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
@@ -127,11 +140,11 @@ function EventDetails() {
 
             {/* Title */}
 
-            <div className="flex items-start justify-between gap-5">
+            <div className="flex flex-col items-start justify-between gap-5 sm:flex-row">
 
               <div>
 
-                <h1 className="text-5xl font-bold text-gray-900">
+                <h1 className="break-words text-3xl font-bold text-gray-900 sm:text-5xl">
                   {event.eventName}
                 </h1>
 
@@ -145,7 +158,7 @@ function EventDetails() {
               </div>
 
 
-              <div className="flex gap-3">
+              <div className="flex gap-3 self-end sm:self-start">
 
                 <button
                   className="p-4 rounded-full bg-white
@@ -159,6 +172,13 @@ function EventDetails() {
                              border hover:bg-gray-50"
                 >
                   <FiShare2 size={22} />
+                </button>
+
+                <button
+                  className="p-4 rounded-full bg-white
+                             border hover:bg-gray-50"
+                >
+                  <FiSave size={22} />
                 </button>
 
               </div>
@@ -181,13 +201,13 @@ function EventDetails() {
                     <FiCalendar size={24} />
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
 
                     <p className="text-sm text-gray-500">
                       Date
                     </p>
 
-                    <p className="mt-1 font-semibold">
+                    <p className="mt-1 break-words font-semibold">
                       {formattedDate}
                     </p>
 

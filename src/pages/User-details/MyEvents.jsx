@@ -15,7 +15,7 @@ function MyEvents() {
 
       {/* Header */}
       <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-6 py-10">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10">
 
           <div className="flex items-center gap-4">
 
@@ -40,7 +40,7 @@ function MyEvents() {
 
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
 
         {/* Search / Filter Header */}
         <div className="bg-white border rounded-2xl p-5 mb-8">
@@ -82,7 +82,7 @@ function MyEvents() {
         {/* Events */}
         {MyEvents.length > 0 ? (
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 gap-5 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
 
             {MyEvents.map((event) => (
               <EventCard

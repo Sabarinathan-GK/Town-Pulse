@@ -1,13 +1,18 @@
-import React from 'react'
-import { useState } from 'react';
-import { useMemo } from "react";
+import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { events } from '../assets/Eventdetails';
-import EventCard from './EventCard';
 
 
 
 const ThisWeekEventCard = (props) => {
   {
+    const navigate = useNavigate();
+    const isUserLoggedIn = useSelector((state) => state.auth.isUserLoggedIn);
+
+    const handleCardClick = () => {
+      navigate(isUserLoggedIn ? `/event/${props.event.id}` : "/login");
+    };
+
     const formatDate = (date) => {
       return new Date(date).toLocaleDateString("en-US", {
         weekday: "short",
@@ -24,17 +29,17 @@ const ThisWeekEventCard = (props) => {
       });
     };
     return (
-      <div className="max-w-sm overflow-hidden rounded-3xl bg-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl m-5" key={props.index}>
+      <div className="w-full cursor-pointer overflow-hidden rounded-3xl bg-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl" key={props.index} onClick={handleCardClick} role="button" tabIndex="0" onKeyDown={(event) => event.key === "Enter" && handleCardClick()}>
         {/* Banner */}
         <img
           src={props.event.bannerImage}
           alt={props.event.eventIpName}
-          className="h-60 w-full object-cover"
+          className="h-56 w-full object-cover sm:h-64 lg:h-52"
         />
 
         {/* Body */}
-        <div className="p-6">
-          <div className="flex items-center gap-5">
+        <div className="p-4 sm:p-6">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
             {/* Category */}
             <span className="rounded-full bg-purple-100 px-4 py-1 text-sm font-medium text-purple-600">
               {props.event.category}
@@ -45,22 +50,22 @@ const ThisWeekEventCard = (props) => {
           </div>
 
           {/* Title */}
-          <h2 className="mt-4 text-3xl font-bold text-slate-900">
+          <h2 className="mt-4 break-words text-2xl font-bold text-slate-900 sm:text-3xl">
             {props.event.eventName}
           </h2>
 
           {/* Date */}
-          <div className="mt-5 flex items-center gap-3 text-gray-600">
+          <div className="mt-4 flex items-start gap-3 text-gray-600 sm:mt-5">
             {/* <FiCalendar className="text-xl" /> */}
-            <span>
+            <span className="break-words">
               {formatDate(props.event.dateTime)} • {formatTime(props.event.dateTime)}
             </span>
           </div>
 
           {/* Location */}
-          <div className="mt-3 flex items-center gap-3 text-gray-600">
+          <div className="mt-3 flex items-start gap-3 text-gray-600">
             {/* <FiMapPin className="text-xl" /> */}
-            <span>{props.event.location}</span>
+            <span className="break-words">{props.event.location}</span>
           </div>
 
           {/* Price */}
@@ -72,7 +77,7 @@ const ThisWeekEventCard = (props) => {
             </span>
           </div>
 
-          <hr className="my-6" />
+          <hr className="my-4 sm:my-6" />
 
           {/* Interested */}
           <p className="text-gray-500">
@@ -111,13 +116,12 @@ const getThisWeekEvents = (events) => {
 
 function ThisWeekend() {
 
-  const [eventList, setEventList] = useState(events);
   const thisWeekEvents = getThisWeekEvents(events);
   return (
     <>
-      <div className="flex-col items-center">
-        <h1 className='text-6xl text-center font-semibold my-3'>This Week Events</h1>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="flex flex-col items-center">
+        <h1 className='m-5 p-5 text-center text-xl font-semibold sm:text-5xl'>This Week Events</h1>
+        <div className="grid w-full max-w-7xl grid-cols-1 gap-5 px-4 sm:grid-cols-2 sm:gap-6 sm:px-6 lg:grid-cols-3 lg:px-8">
           {thisWeekEvents.map((event) => (
             <ThisWeekEventCard
               event={event}
