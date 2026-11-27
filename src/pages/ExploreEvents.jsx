@@ -1,89 +1,90 @@
-import { useState } from 'react'
-import { events } from '../assets/Eventdetails'
-import EventCard from './EventCard'
-import '../css/EventDiscovery.css'
+import { useEffect, useState } from "react";
+import { getEvents } from "../services/eventService";
+import EventCard from "./EventCard";
+import "../css/EventDiscovery.css";
 
+export function EventDetailsCard({ category, priceCategory, sortOption }) {
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-function EventDetailsCard({ category, priceCategory, sortOption }) {
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-  // 1. Filter by category
-  let filteredEvents = events.filter((event) => {
-    if (category.toLowerCase() === "all") {
-      return true;
-    }
-    return event.category.toLowerCase() === category.toLowerCase();
-  });
+        const params = {
+          limit: 50,
+          sortBy: sortOption,
+        };
 
+        // Category filter
+        if (category.toLowerCase() !== "all") {
+          params.category = category;
+        }
 
-  // 2. Filter by price
-  filteredEvents = filteredEvents.filter((event) => {
+        // Price filter
+        if (priceCategory === "Free Only") {
+          params.priceCategory = "Free";
+        } else if (priceCategory === "Paid Only") {
+          params.priceCategory = "Paid";
+        }
 
-    if (priceCategory === "All Prices") {
-      return true;
-    }
+        const response = await getEvents(params);
 
-    if (priceCategory === "Free Only") {
-      return event.price === 0;
-    }
+        setEvents(response.events || []);
+      } catch (error) {
+        console.error("Fetch events error:", error);
+        setError(
+          error.response?.data?.message || "Unable to load events."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    if (priceCategory === "Paid Only") {
-      return event.price > 0;
-    }
-
-    return true;
-  });
-
-
-  // 3. Sort
-  filteredEvents.sort((a, b) => {
-
-    if (sortOption === "date") {
-      return new Date(a.dateTime) - new Date(b.dateTime);
-    }
-
-    if (sortOption === "price") {
-      return a.price - b.price;
-    }
-
-    if (sortOption === "popularity") {
-      return b.interestedPeopleCount - a.interestedPeopleCount;
-    }
-
-    return 0;
-  });
+    fetchEvents();
+  }, [category, priceCategory, sortOption]);
 
   return (
     <div className="flex items-center justify-center">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 m-10" key={filteredEvents.id}>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 m-10">
 
-      {filteredEvents.length > 0 ? (
+        {loading ? (
+          <p className="col-span-full text-center text-xl">
+            Loading events...
+          </p>
+        ) : error ? (
+          <p className="col-span-full text-center text-red-500">
+            {error}
+          </p>
+        ) : events.length > 0 ? (
+          events.map((eventInput) => (
+            <EventCard
+              key={eventInput._id}
+              eventIp={eventInput}
+            />
+          ))
+        ) : (
+          <p className="col-span-full text-center text-xl text-gray-500">
+            No events found
+          </p>
+        )}
 
-        filteredEvents.map((eventInput) => (
-          <EventCard
-            key={eventInput.id}
-            eventIp={eventInput}
-          />
-        ))
-
-      ) : (
-
-        <p className="col-span-full text-center text-xl text-gray-500">
-          No events found
-        </p>
-
-      )}
-
-    </div>
+      </div>
     </div>
   );
 }
 
 
 
+
+
 function ExploreEvents() {
   let categoryOptions = ["All", "Music", "Food & Drink", "Business", "Art", "Film", "Wellness", "Education", "Sports"]
-  let priceOptions = ["All Prices", "Paid Only", "Free Only"]
-  let sortOptions = ["date", "price", "populartity"]
+  let priceOptions = ["All Prices", "Paid Only", "Free Only"];
+  let sortOptions = ["date", "price", "popularity"];
   const [selectedCategory, setSelectedCategory] = useState(categoryOptions.at(0))
   const handleCategory = (event) => {
     setSelectedCategory(event.target.value)
@@ -143,7 +144,7 @@ function ExploreEvents() {
               </div>
             </div>
           </div>
-          <p className='mt-3 mx-3'>Showing 8 events</p>
+          <p className='mt-3 mx-3'>Explore events using the filters below</p>
         </div>
         <EventDetailsCard
           category={selectedCategory}

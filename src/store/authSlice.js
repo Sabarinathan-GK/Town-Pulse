@@ -1,37 +1,41 @@
+
 import { createSlice } from "@reduxjs/toolkit";
 
-const initialState = {
-  isUserLoggedIn:
-    localStorage.getItem("isUserLogin") === "true"
-};
+const storedUser = localStorage.getItem("user");
+const storedToken = localStorage.getItem("token");
 
 const authSlice = createSlice({
   name: "auth",
 
-  initialState,
+  initialState: {
+    user: storedUser ? JSON.parse(storedUser) : null,
+    token: storedToken || null,
+    isUserLoggedIn: Boolean(storedUser && storedToken),
+  },
 
   reducers: {
+    setCredentials: (state, action) => {
+      const { user, token } = action.payload;
 
-    login: (state) => {
-      state.isUserLoggedIn = true;
+      state.user = user;
+      state.token = token;
+      state.isUserLoggedIn = Boolean(user && token);
 
-      localStorage.setItem(
-        "isUserLogin",
-        "true"
-      );
+      localStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem("token", token);
     },
 
     logout: (state) => {
+      state.user = null;
+      state.token = null;
       state.isUserLoggedIn = false;
 
-      localStorage.removeItem(
-        "isUserLogin"
-      );
-    }
-
-  }
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+    },
+  },
 });
 
-export const { login, logout } = authSlice.actions;
+export const { setCredentials, logout } = authSlice.actions;
 
 export default authSlice.reducer;

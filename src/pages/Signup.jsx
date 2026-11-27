@@ -1,62 +1,42 @@
+
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import api from "../services/api";
 
 const Signup = () => {
-
   const navigate = useNavigate();
 
   const [userdata, setUserdata] = useState({
     fullname: "",
     email: "",
     password: "",
-    confirmPassword: ""
+    confirmPassword: "",
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
+  function handleChange(event) {
+    const { name, value } = event.target;
 
-  function hasNameChange(event) {
-    setUserdata({
-      ...userdata,
-      fullname: event.target.value
-    });
+    setUserdata((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   }
 
-
-  function hasEmailChange(event) {
-    setUserdata({
-      ...userdata,
-      email: event.target.value
-    });
-  }
-
-
-  function hasPasswordChange(event) {
-    setUserdata({
-      ...userdata,
-      password: event.target.value
-    });
-  }
-
-
-  function hasConfirmPasswordChange(event) {
-    setUserdata({
-      ...userdata,
-      confirmPassword: event.target.value
-    });
-  }
-
-
-  function handleSignup(event) {
-
+  async function handleSignup(event) {
     event.preventDefault();
 
     setError("");
 
+    const fullName = userdata.fullname.trim();
+    const email = userdata.email.trim().toLowerCase();
+
     // Validation
     if (
-      !userdata.fullname ||
-      !userdata.email ||
+      !fullName ||
+      !email ||
       !userdata.password ||
       !userdata.confirmPassword
     ) {
@@ -64,39 +44,43 @@ const Signup = () => {
       return;
     }
 
-
     if (userdata.password !== userdata.confirmPassword) {
       setError("Passwords do not match");
       return;
     }
 
+    if (userdata.password.length < 8) {
+      setError("Password must contain at least 8 characters");
+      return;
+    }
 
-    // Don't store confirmPassword
-    const user = {
-      fullname: userdata.fullname,
-      email: userdata.email,
-      password: userdata.password
-    };
+    try {
+      setLoading(true);
 
+      // Register user through backend API
+      const response = await api.post("/auth/register", {
+        fullName,
+        email,
+        password: userdata.password,
+      });
 
-    // Store user in localStorage
-    localStorage.setItem(
-      "user",
-      JSON.stringify(user)
-    );
-
-
-    // User is not logged in just because they signed up
-    localStorage.setItem(
-      "isUserLogin",
-      "false"
-    );
-
-
-    // Go to login
-    navigate("/login");
+      if (response.data.success) {
+        // Registration successful, redirect to login
+        navigate("/login", {
+          state: {
+            message: "Registration successful! Please login.",
+          },
+        });
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Registration failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
-
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-pink-500 to-purple-600">
@@ -111,13 +95,11 @@ const Signup = () => {
           Register to get started
         </p>
 
-
         {error && (
           <p className="mt-4 text-center text-red-500">
             {error}
           </p>
         )}
-
 
         <form
           onSubmit={handleSignup}
@@ -126,85 +108,77 @@ const Signup = () => {
 
           {/* Full Name */}
           <div>
-
             <label className="block mb-2 text-gray-700">
               Full Name
             </label>
 
             <input
+              name="fullname"
               value={userdata.fullname}
-              onChange={hasNameChange}
+              onChange={handleChange}
               type="text"
               placeholder="John Doe"
               className="w-full border rounded-lg p-3 focus:ring-2 focus:ring-purple-500 outline-none"
             />
-
           </div>
-
 
           {/* Email */}
           <div>
-
             <label className="block mb-2 text-gray-700">
               Email
             </label>
 
             <input
+              name="email"
               value={userdata.email}
-              onChange={hasEmailChange}
+              onChange={handleChange}
               type="email"
               placeholder="Enter email"
               className="w-full border rounded-lg p-3 focus:ring-2 focus:ring-purple-500 outline-none"
             />
-
           </div>
-
 
           {/* Password */}
           <div>
-
             <label className="block mb-2 text-gray-700">
               Password
             </label>
 
             <input
+              name="password"
               value={userdata.password}
-              onChange={hasPasswordChange}
+              onChange={handleChange}
               type="password"
               placeholder="Enter password"
               className="w-full border rounded-lg p-3 focus:ring-2 focus:ring-purple-500 outline-none"
             />
-
           </div>
-
 
           {/* Confirm Password */}
           <div>
-
             <label className="block mb-2 text-gray-700">
               Confirm Password
             </label>
 
             <input
+              name="confirmPassword"
               value={userdata.confirmPassword}
-              onChange={hasConfirmPasswordChange}
+              onChange={handleChange}
               type="password"
               placeholder="Confirm password"
               className="w-full border rounded-lg p-3 focus:ring-2 focus:ring-purple-500 outline-none"
             />
-
           </div>
-
 
           <button
             type="submit"
-            className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg transition"
+            disabled={loading}
+            className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 disabled:cursor-not-allowed text-white py-3 rounded-lg transition"
           >
-            Create Account
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
 
         </form>
-
 
         <p className="text-center mt-6 text-gray-600">
           Already have an account?
@@ -215,11 +189,9 @@ const Signup = () => {
           >
             Login
           </Link>
-
         </p>
 
       </div>
-
     </div>
   );
 };

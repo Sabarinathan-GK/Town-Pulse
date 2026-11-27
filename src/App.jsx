@@ -1,83 +1,138 @@
-import './App.css'
-import Home from './pages/Home'
-import Navbar from './components/Navbar'
-import Footer from './components/Footer'
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
-import ExploreEvents from './pages/ExploreEvents'
-import SearchBar from './components/SearchBar'
-import RecommendationPanel from './components/RecommendationPanel'
-import MyEvents from './pages/User-details/MyEvents'
-import RootLayout from './layout/RootLayout'
-import MyProfile from './pages/User-details/MyProfile'
-import Login from './pages/Login'
-import Signup from './pages/Signup'
-import EventCard from './pages/EventCard'
-import { events } from './assets/Eventdetails'
-import EventDetails from './pages/EventDetails'
-import EventCardDetail from './components/EventCardDetail'
-import { store } from './store/app'
-import CategoryFilter from './components/CategoryFilter'
+
+import "./App.css";
+
+import {
+  createBrowserRouter,
+  RouterProvider,
+} from "react-router-dom";
+
+// Pages
+import Home from "./pages/Home";
+import ExploreEvents from "./pages/ExploreEvents";
+import MyEvents from "./pages/MyEvents";
+import MyProfile from "./pages/MyProfile";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import EventDetails from "./pages/EventDetails";
+import EventCard from "./pages/EventCard";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import ManageEvents from "./pages/admin/ManageEvents";
+import CreateEvent from "./pages/admin/CreateEvent";
+import EditEvent from "./pages/admin/EditEvent";
+import TicketBooking from "./pages/TicketBooking";
+import BookingConfirmation from "./pages/BookingConfirmation";
+
+// Components
+import SearchBar from "./components/SearchBar";
+import CategoryFilter from "./components/CategoryFilter";
+import GuestRoute from "./components/GuestRoute";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+// Layout
+import RootLayout from "./layout/RootLayout";
+
+// Data
+import { events } from "./assets/Eventdetails";
 
 export const router = createBrowserRouter([
   {
-    path : "/",
-    element : <RootLayout />,
-    children : [
+    path: "/",
+    element: <RootLayout />,
+    children: [
+      // Public routes
       {
-        path : "/",
-        element : <Home />,
-        index : true
+        index: true,
+        element: <Home />,
       },
       {
-        path : "/search",
-        element : <SearchBar />
+        path: "search",
+        element: <SearchBar />,
       },
       {
-        path : "/browse",
-        element : <ExploreEvents />
+        path: "browse",
+        element: <ExploreEvents />,
       },
       {
-        path : "/myevents",
-        element : <MyEvents />
+        path: "categories",
+        element: <CategoryFilter />,
       },
       {
-        path : "/profile",
-        element : <MyProfile />
+        path: "event/:id",
+        element: <EventDetails />,
       },
       {
-        path : "/login",
-        element : <Login />
-      },{
-        path : "/signup",
-        element : <Signup />
+        path: "eventcards",
+        element: <EventCard eventIp={events[0]} index={0} />,
       },
-      {
-        path : "/event/:id",
-        element : <EventDetails />
-      },
-      {
-        path : "/eventcards",
-        element : <EventCard eventIp={events[0]} index={0} />
-      },
-      {
-        path : "/categories",
-        element : <CategoryFilter />
-      }
-      
-    ]
-  }
-])
 
+      // Guest routes
+      {
+        element: <GuestRoute />,
+        children: [
+          {
+            path: "login",
+            element: <Login />,
+          },
+          {
+            path: "signup",
+            element: <Signup />,
+          },
+        ],
+      },
 
+      // Protected user routes
+      {
+        element: (
+          <ProtectedRoute allowedRoles={["user", "admin"]} />
+        ),
+        children: [
+          {
+            path: "myevents",
+            element: <MyEvents />,
+          },
+          {
+            path: "profile",
+            element: <MyProfile />,
+          },
+          {
+            path : "/event/:id/book",
+            element : <TicketBooking />
+          },
+          {
+            path : "/booking/:id",
+            element : <BookingConfirmation />
+          },
+        ],
+      },
+
+      // Admin-only routes
+      {
+        path: "admin",
+        element: <ProtectedRoute allowedRoles={["admin"]} />,
+        children: [
+          {
+            path: "dashboard",
+            element: <AdminDashboard />,
+          },
+          {
+            path: "events",
+            element: <ManageEvents />,
+          },
+          {
+            path: "create-event",
+            element: <CreateEvent />,
+          }, {
+            path: "events/:id/edit",
+            element: <EditEvent />,
+          },
+        ],
+      },
+    ],
+  },
+]);
 
 function App() {
-  
-
-  return (
-    <>
-      <RouterProvider router={router} />
-    </>
-  )
+  return <RouterProvider router={router} />;
 }
 
-export default App
+export default App;
